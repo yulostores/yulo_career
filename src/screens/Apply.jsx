@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { stateOptions } from "@/lib/states";
 import {
   AlertCircle,
   BadgeIndianRupee,
@@ -43,6 +44,7 @@ const EMPTY = {
   dateOfBirth: "",
   gender: "",
   city: "",
+  state: "",
   department: "",
   // Up to MAX_ROLES roles, all in the chosen position.
   roles: [],
@@ -78,6 +80,7 @@ function validate(form, catalogue) {
     e.dateOfBirth = `You must be between ${catalogue.minAge} and ${catalogue.maxAge} years old`;
   if (!form.gender) e.gender = "Select your gender";
   if (form.city.trim().length < 2) e.city = "Enter your city";
+  if (!form.state) e.state = "Select your state";
   if (!form.department) e.department = "Select a position";
   if (!form.roles?.length) e.role = "Select at least one role";
   const min = Number(form.expectedSalaryMin);
@@ -495,7 +498,7 @@ export default function Apply() {
                   ))}
                 </div>
               </Field>
-              <Field id="city" label="City" required error={errors.city} className="sm:col-span-2">
+              <Field id="city" label="City" required error={errors.city}>
                 <input
                   id="city"
                   autoComplete="address-level2"
@@ -506,6 +509,24 @@ export default function Apply() {
                   aria-invalid={!!errors.city}
                   aria-describedby={errors.city ? "city-error" : undefined}
                 />
+              </Field>
+              <Field id="state" label="State" required error={errors.state}>
+                <select
+                  id="state"
+                  autoComplete="address-level1"
+                  value={form.state}
+                  onChange={set("state")}
+                  className={inputClass(errors.state)}
+                  aria-invalid={!!errors.state}
+                  aria-describedby={errors.state ? "state-error" : undefined}
+                >
+                  <option value="">Select your state</option>
+                  {stateOptions(catalogue.states).map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
               </Field>
             </Section>
 

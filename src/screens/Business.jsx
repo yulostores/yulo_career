@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { stateOptions } from "@/lib/states";
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, MessageCircleQuestion, ShieldCheck, Store, UserRound } from "lucide-react";
 
 import { businessApi } from "@/api/client";
@@ -23,6 +24,7 @@ const EMPTY = {
   otherCategory: "",
   address: "",
   city: "",
+  state: "",
   hasGst: null, // true | false once chosen
   employees: "",
   ownerName: "",
@@ -39,6 +41,7 @@ function validate(form) {
   if (form.category === "other" && form.otherCategory.trim().length < 2) e.otherCategory = "Tell us what kind of store it is";
   if (form.address.trim().length < 5) e.address = "Enter the address";
   if (form.city.trim().length < 2) e.city = "Enter the city";
+  if (!form.state) e.state = "Select the state";
   if (form.hasGst === null) e.hasGst = "Choose Yes or No";
   if (form.employees === "" || !/^\d+$/.test(String(form.employees))) e.employees = "Enter the number of employees";
   if (form.ownerName.trim().length < 2) e.ownerName = "Enter the owner's name";
@@ -135,6 +138,7 @@ export default function Business() {
       ...(form.category === "other" ? { otherCategory: form.otherCategory.trim() } : {}),
       address: form.address.trim(),
       city: form.city.trim(),
+      state: form.state,
       hasGst: form.hasGst,
       employees: Number(form.employees),
       ownerName: form.ownerName.trim(),
@@ -342,6 +346,16 @@ export default function Business() {
               </Field>
               <Field id="city" label="City" required error={errors.city}>
                 <input id="city" value={form.city} onChange={set("city")} maxLength={80} className={inputClass(errors.city)} />
+              </Field>
+              <Field id="state" label="State" required error={errors.state}>
+                <select id="state" value={form.state} onChange={set("state")} className={inputClass(errors.state)} aria-invalid={!!errors.state}>
+                  <option value="">Select the state</option>
+                  {stateOptions(info.data?.states).map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
               </Field>
               <Field id="employees" label="Number of employees" required error={errors.employees}>
                 <input
