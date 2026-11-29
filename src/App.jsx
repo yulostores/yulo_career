@@ -4,8 +4,10 @@ import Apply from "./screens/Apply";
 import Submitted from "./screens/Submitted";
 import Business from "./screens/Business";
 import Policy from "./screens/Policy";
+import { usePixelPageViews } from "./lib/metaPixel";
 
 export default function App() {
+  usePixelPageViews();
   return (
     <Routes>
       <Route path="/" element={<Apply />} />
