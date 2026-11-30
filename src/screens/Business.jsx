@@ -26,12 +26,16 @@ const EMPTY = {
   city: "",
   state: "",
   hasGst: null, // true | false once chosen
+  gstNumber: "", // required when hasGst
   employees: "",
   ownerName: "",
   phone: "",
   alternatePhone: "",
   questions: "",
 };
+
+// A GSTIN: state code, PAN, entity number, Z, check character (server: config/invoice.config.js).
+const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
 // The server's rules (controllers/careers.controller.js — partnerSchema), checked here first.
 function validate(form) {
@@ -43,6 +47,10 @@ function validate(form) {
   if (form.city.trim().length < 2) e.city = "Enter the city";
   if (!form.state) e.state = "Select the state";
   if (form.hasGst === null) e.hasGst = "Choose Yes or No";
+  else if (form.hasGst) {
+    if (!form.gstNumber.trim()) e.gstNumber = "Enter the GST number";
+    else if (!GSTIN.test(form.gstNumber.trim())) e.gstNumber = "Enter a valid 15-character GST number, e.g. 20ABCDE1234F1Z5";
+  }
   if (form.employees === "" || !/^\d+$/.test(String(form.employees))) e.employees = "Enter the number of employees";
   if (form.ownerName.trim().length < 2) e.ownerName = "Enter the owner's name";
   if (!isMobile(form.phone)) e.phone = "Enter a valid 10-digit mobile number";
@@ -140,6 +148,7 @@ export default function Business() {
       city: form.city.trim(),
       state: form.state,
       hasGst: form.hasGst,
+      ...(form.hasGst ? { gstNumber: form.gstNumber.trim() } : {}),
       employees: Number(form.employees),
       ownerName: form.ownerName.trim(),
       phone: tenDigits(form.phone),
@@ -386,6 +395,21 @@ export default function Business() {
                   ))}
                 </div>
               </Field>
+              {form.hasGst ? (
+                <Field id="gstNumber" label="GST number" required error={errors.gstNumber} className="sm:col-span-2" hint="15 characters, as on your GST certificate">
+                  <input
+                    id="gstNumber"
+                    value={form.gstNumber}
+                    onChange={(e) => setValue("gstNumber", e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 15))}
+                    maxLength={15}
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    placeholder="e.g. 20ABCDE1234F1Z5"
+                    className={inputClass(errors.gstNumber)}
+                    aria-invalid={!!errors.gstNumber}
+                  />
+                </Field>
+              ) : null}
             </Section>
 
             <Section icon={UserRound} title="Owner details">
