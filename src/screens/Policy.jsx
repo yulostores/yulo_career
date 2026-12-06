@@ -39,6 +39,10 @@ export default function Policy({ which }) {
           <a href={`mailto:${BUSINESS.supportEmail}`} className="font-semibold text-brand-red hover:underline">
             {BUSINESS.supportEmail}
           </a>
+          {" · "}
+          <a href={`tel:${BUSINESS.supportPhone.replace(/\s/g, "")}`} className="font-semibold text-brand-red hover:underline">
+            {BUSINESS.supportPhone}
+          </a>
         </p>
       </main>
 

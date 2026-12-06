@@ -25,6 +25,10 @@ export default function SiteFooter() {
           <a href={`mailto:${BUSINESS.supportEmail}`} className="font-medium hover:text-brand-orange">
             {BUSINESS.supportEmail}
           </a>
+          {" · "}
+          <a href={`tel:${BUSINESS.supportPhone.replace(/\s/g, "")}`} className="font-medium hover:text-brand-orange">
+            {BUSINESS.supportPhone}
+          </a>
         </p>
         <p className="mt-2">
           © {new Date().getFullYear()} {BUSINESS.legalName}
