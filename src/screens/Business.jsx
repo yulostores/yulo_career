@@ -31,6 +31,7 @@ const EMPTY = {
   ownerName: "",
   phone: "",
   alternatePhone: "",
+  referenceId: "", // optional: employee ID of the Yulo team member who referred them
   questions: "",
 };
 
@@ -57,6 +58,10 @@ function validate(form) {
   if (form.alternatePhone.trim()) {
     if (!isMobile(form.alternatePhone)) e.alternatePhone = "Enter a valid 10-digit mobile number";
     else if (tenDigits(form.alternatePhone) === tenDigits(form.phone)) e.alternatePhone = "Use a different number";
+  }
+  // Whether it belongs to a real team member is checked by the server.
+  if (form.referenceId.trim() && !/^[A-Za-z0-9-]{2,20}$/.test(form.referenceId.trim())) {
+    e.referenceId = "Enter the Reference ID exactly as you were given it, e.g. YS001";
   }
   return e;
 }
@@ -153,6 +158,7 @@ export default function Business() {
       ownerName: form.ownerName.trim(),
       phone: tenDigits(form.phone),
       ...(form.alternatePhone.trim() ? { alternatePhone: tenDigits(form.alternatePhone) } : {}),
+      ...(form.referenceId.trim() ? { referenceId: form.referenceId.trim().toUpperCase() } : {}),
       ...(form.questions.trim() ? { questions: form.questions.trim() } : {}),
     };
 
@@ -436,6 +442,26 @@ export default function Business() {
                   value={form.alternatePhone}
                   onChange={set("alternatePhone")}
                   className={inputClass(errors.alternatePhone)}
+                />
+              </Field>
+              <Field
+                id="referenceId"
+                label="Reference ID"
+                optional
+                error={errors.referenceId}
+                hint="Did someone from Yulo refer you? Enter their employee ID."
+              >
+                <input
+                  id="referenceId"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  maxLength={20}
+                  placeholder="e.g. YS001"
+                  value={form.referenceId}
+                  onChange={set("referenceId")}
+                  className={cn(inputClass(errors.referenceId), "uppercase")}
+                  aria-invalid={!!errors.referenceId}
+                  aria-describedby={errors.referenceId ? "referenceId-error" : undefined}
                 />
               </Field>
             </Section>
