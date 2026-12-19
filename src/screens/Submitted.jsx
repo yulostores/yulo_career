@@ -1,15 +1,33 @@
 // Shown once the form fee is paid. The application comes in the navigation state; opened any
 // other way (a bookmark, a refresh after the state is gone) it just points back to the form.
 
+import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 
 import SiteFooter from "@/components/SiteFooter";
 import { BusinessSubmitted } from "@/screens/Business";
+import { trackPixel } from "@/lib/metaPixel";
 
 export default function Submitted() {
   const application = useLocation().state?.application ?? null;
   const isBusiness = Boolean(application?.businessName);
+
+  // Meta Pixel: the fee is paid. The event id matches the server's Conversions API event for the
+  // business form (partner_fee_<id>), so Meta counts each sale once — a page refresh too.
+  useEffect(() => {
+    if (!application?.applicationNumber) return;
+    trackPixel(
+      "Purchase",
+      {
+        value: Math.round(application.feePaise ?? 10000) / 100,
+        currency: "INR",
+        content_name: isBusiness ? "Coupon partner application fee" : "Job application fee",
+        content_category: isBusiness ? application.categoryLabel : application.roleLabel,
+      },
+      `${isBusiness ? "partner_fee" : "job_fee"}_${application.id}`,
+    );
+  }, [application?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="flex min-h-screen flex-col">

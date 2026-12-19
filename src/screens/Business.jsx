@@ -15,6 +15,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { cn } from "@/lib/utils";
 import { clearPending, readPending, savePending } from "@/lib/pending";
 import { openRazorpayCheckout, RazorpayCancelledError } from "@/lib/razorpay";
+import { metaCookies, trackPixel } from "@/lib/metaPixel";
 
 const PENDING = "business";
 
@@ -165,7 +166,9 @@ export default function Business() {
     setBusy("saving");
     let created;
     try {
-      created = await businessApi.apply(body);
+      // Meta's browser cookies go with it, for the server-side Purchase once the fee is paid.
+      const meta = metaCookies();
+      created = await businessApi.apply(Object.keys(meta).length ? { ...body, meta } : body);
     } catch (err) {
       setBusy(null);
       if (err.fieldErrors) {
@@ -179,6 +182,7 @@ export default function Business() {
     }
     const { application, accessToken, razorpayOrder } = created;
     savePending({ id: application.id, token: accessToken }, PENDING);
+    trackPixel("Lead", { content_name: "Coupon partner application", content_category: application.categoryLabel }, `lead_partner_${application.id}`);
     setUnpaid({ id: application.id, token: accessToken, name: application.ownerName, business: application.businessName, phone: body.phone });
     setSimulated(!razorpayOrder);
     setFreshOrder(razorpayOrder ?? null);

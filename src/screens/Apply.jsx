@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { ageFrom, today, yearsAgo } from "@/lib/dates";
 import { clearPending, readPending, savePending } from "@/lib/pending";
 import { openRazorpayCheckout, RazorpayCancelledError } from "@/lib/razorpay";
+import { trackPixel } from "@/lib/metaPixel";
 
 const RESUME_MAX_MB = 5;
 
@@ -239,6 +240,8 @@ export default function Apply() {
     }
     const { application, accessToken, razorpayOrder } = created;
     savePending({ id: application.id, token: accessToken });
+    // Meta Pixel: the form is filled in (the fee comes next — Purchase, on the confirmation page).
+    trackPixel("Lead", { content_name: "Job application", content_category: application.roleLabel }, `lead_job_${application.id}`);
     // Saved — now the popup asks them to pay the fee to confirm the registration.
     setUnpaid({
       id: application.id,
